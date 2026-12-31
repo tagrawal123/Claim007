@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PayerAssist | Claims Administration</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="brand"><div class="logo">PA</div><div><strong>PayerAssist</strong><small>Healthcare administration</small></div></div><span class="sandbox">Training sandbox · Synthetic data</span></header>
+<div class="shell"><aside><span class="nav-label">Operations</span><a class="active" href="#claims">Claims administration</a><a href="#audit">Audit history</a></aside>
+<main id="claims"><div class="heading"><div><h1>Claims administration</h1><p>Submit and review fictional medical claims.</p></div><span class="role">Claims examiner</span></div>
+<div class="metrics"><article><span>Total claims</span><b id="total">—</b></article><article><span>Accepted</span><b id="accepted">—</b></article><article><span>Duplicates</span><b id="duplicates">—</b></article><article><span>Simulated payments</span><b id="payments">—</b></article></div>
+<section class="panel"><div class="panel-head"><h2>Submit claim</h2><button id="fixture" class="secondary" type="button">Load sample claim</button></div>
+<form id="claim-form"><div class="fields">
+<label>Member ID<input id="memberId" name="memberId" placeholder="M1001" required></label>
+<label>Provider ID<input id="providerId" name="providerId" placeholder="P2001" required></label>
+<label>Date of service<input id="serviceDate" name="serviceDate" type="date" required></label>
+<label>CPT code<input id="cptCode" name="cptCode" placeholder="70553" pattern="[0-9]{5}" required></label>
+<label>Claim amount ($)<input id="amount" name="amount" type="number" min="0.01" step="0.01" max="1000000" required></label>
+</div><div class="form-end"><p id="message" role="status" aria-live="polite"></p><button class="primary" type="submit">Submit claim</button></div></form></section>
+<section class="panel"><div class="panel-head"><h2>Claim inventory</h2><small id="count"></small></div><div class="table-wrap"><table><thead><tr><th>Claim ID</th><th>Member</th><th>Provider</th><th>Service date</th><th>CPT</th><th>Amount</th><th>Status</th><th>Simulated payment</th></tr></thead><tbody id="claim-rows"></tbody></table></div></section>
+<section class="panel" id="audit"><div class="panel-head"><h2>Audit history</h2></div><div class="table-wrap"><table><thead><tr><th>Claim ID</th><th>Event</th><th>Recorded at</th></tr></thead><tbody id="audit-rows"></tbody></table></div></section>
+<footer>Local demonstration only. No actual patient information, adjudication or payments. Data resets when the server restarts.</footer>
+</main></div><script type="module" src="/app.js"></script></body></html>

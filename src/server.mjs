@@ -36,5 +36,9 @@ export function createServer() {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port=Number(process.env.PORT||3001);
-  createServer().listen(port,'127.0.0.1',()=>console.log('PayerAssist Healthcare: http://127.0.0.1:'+port));
+  const host = process.env.HOST || '127.0.0.1';
+
+createServer().listen(port, host, () => {
+  console.log('Claim007 Healthcare running on port ' + port);
+});
 }

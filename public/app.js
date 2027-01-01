@@ -13,7 +13,7 @@ async function refresh(){
 $('claim-form').addEventListener('submit',async e=>{
   e.preventDefault();const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
   const input=Object.fromEntries(new FormData(e.target));input.amount=Number(input.amount);
-  try{const response=await fetch('/api/claims',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});const data=await response.json();if(!response.ok)throw new Error(data.error);$('message').className='';$('message').textContent=data.claim.id+' — '+data.claim.status;await refresh();}
+  try{const response=await fetch('/api/claims',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});const data=await response.json();if(!response.ok)throw new Error(data.error);const duplicate=data.claim.status==='Duplicate';$('message').className=duplicate?'warning':'';$('message').textContent=duplicate?'Warning: '+data.claim.id+' is a duplicate of an accepted claim. No payment was generated.':data.claim.id+' — '+data.claim.status;await refresh();}
   catch(err){$('message').className='error';$('message').textContent=err.message;}finally{btn.disabled=false;}
 });
 refresh().catch(()=>{$('message').textContent='Could not load the local server.';});

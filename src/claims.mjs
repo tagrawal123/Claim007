@@ -26,22 +26,34 @@ export function createClaimStore() {
       return {error:'Enter a valid service date.'};
     if (!/^\d{5}$/.test(input.cptCode)) return {error:'Enter a five-digit demo CPT code.'};
     if (typeof input.amount !== 'number' || !Number.isFinite(input.amount) || input.amount <= 0 || input.amount > 1000000 ||
-        Math.abs(input.amount * 100 - Math.round(input.amount * 100)) > 0.000001)
+        Math.round(input.amount * 100) / 100 !== input.amount)
       return {error:'Enter a positive claim amount with up to two decimal places.'};
     const cents = Math.round(input.amount * 100);
     const id = 'CLM' + (1001 + db.prepare('SELECT COUNT(*) AS n FROM claims').get().n);
 
-    // Baseline functionality: every valid claim is accepted.
-    // Ticket TA01: duplicate claim detection and related audit behavior are not implemented yet.
-    const status = 'Accepted';
-    const payment = cents;
+    const memberId = input.memberId.trim();
+    const providerId = input.providerId.trim();
+
+    // KAN-1 / TA01: a claim matching an accepted claim on all four fields is a duplicate and is not paid.
+    // IDs match regardless of letter case; they are compared as text, so leading zeros are significant.
+    // The lookup and insert run synchronously, so concurrent requests cannot interleave between them.
+    // Pending and Held rules are not implemented yet: no claim can become Pending.
+    const match = db.prepare(`
+      SELECT id FROM claims
+      WHERE status = 'Accepted' AND memberId = ? COLLATE NOCASE AND providerId = ? COLLATE NOCASE
+        AND serviceDate = ? AND cptCode = ?
+      ORDER BY rowid LIMIT 1
+    `).get(memberId, providerId, input.serviceDate, input.cptCode);
+    const status = match ? 'Duplicate' : 'Accepted';
+    const payment = match ? 0 : cents;
+    const event = match ? `Duplicate detected (matches ${match.id})` : status;
     db.exec('BEGIN');
     try {
       db.prepare('INSERT INTO claims VALUES (?,?,?,?,?,?,?,?)').run(
-        id, input.memberId.trim(), input.providerId.trim(), input.serviceDate,
+        id, memberId, providerId, input.serviceDate,
         input.cptCode, cents, status, payment
       );
-      db.prepare('INSERT INTO audit (claimId,event,createdAt) VALUES (?,?,?)').run(id,status,new Date().toISOString());
+      db.prepare('INSERT INTO audit (claimId,event,createdAt) VALUES (?,?,?)').run(id,event,new Date().toISOString());
       db.exec('COMMIT');
     } catch (err) { db.exec('ROLLBACK'); throw err; }
     return {claim: db.prepare('SELECT * FROM claims WHERE id=?').get(id)};
